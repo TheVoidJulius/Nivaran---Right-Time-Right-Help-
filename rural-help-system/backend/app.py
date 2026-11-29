@@ -7,8 +7,11 @@ CORS(app)
 
 @app.route("/analyze", methods=["POST"])
 def analyze():
-    data = request.get_json()
-    problem_text = data.get("problem", "")
+    data = request.get_json(silent=True)
+    problem_text = data.get("problem", "") if isinstance(data, dict) else None
+
+    if not isinstance(problem_text, str):
+        return jsonify({"error": 'Send a JSON object like {"problem": "describe your problem"}'}), 400
 
     result = analyze_problem(problem_text)
     return jsonify(result)
